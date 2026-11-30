@@ -14,7 +14,6 @@ public class Mastermind_Lou_Romane {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        coucou lou
     }
     
 }
