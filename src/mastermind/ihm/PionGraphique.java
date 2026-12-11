@@ -10,10 +10,6 @@ import javax.swing.*;
 // Une case qui affiche un pion : une lettre sur un fond coloré
 public class PionGraphique extends JLabel {
 
-    static Color encre(String code) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
     public PionGraphique() {
         super("", SwingConstants.CENTER);
         setOpaque(true);
@@ -26,27 +22,28 @@ public class PionGraphique extends JLabel {
     // Couleur de fond de chaque pion
     public static Color fond(String code) {
         switch (code) {
-            case "R":
-                return new Color(220, 50, 60);
-            case "B":
-                return new Color(45, 110, 220);
-            case "V":
-                return new Color(40, 170, 100);
-            case "J":
-                return new Color(255, 210, 50);
-            case "O":
-                return new Color(255, 140, 40);
-            case "M":
-                return new Color(150, 80, 200);
-            default:
-                return new Color(90, 55, 30);
+            case "R": return new Color(220, 50, 60);
+            case "B": return new Color(45, 110, 220);
+            case "V": return new Color(40, 170, 100);
+            case "J": return new Color(255, 210, 50);
+            case "O": return new Color(255, 140, 40);
+            case "M": return new Color(150, 80, 200);
+            default:  return new Color(90, 55, 30); // case vide : couleur du bois
         }
     }
+
+    // Couleur de la lettre (noire sur jaune et orange, blanche sinon)
+    public static Color encre(String code) {
+        if ("J".equals(code) || "O".equals(code)) {
+            return Color.BLACK;
+        }
+        return Color.WHITE;
+    }
+
+    // Affiche un pion (ou une case vide si code vaut "")
     public void afficher(String code) {
         setText(code.isEmpty() ? "." : code);
         setForeground(encre(code));
         setBackground(fond(code));
     }
-    
-    }
-    
+}
