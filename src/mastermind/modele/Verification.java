@@ -6,40 +6,49 @@ package mastermind.modele;
 
 public class Verification {
 
-    // Affiche le résultat de l'évaluation d'un secret et d'une proposition
-    public static void tester(String secret, String proposition) {
-        Resultat r = Evaluateur.evaluer(new Combinaison(secret), new Combinaison(proposition));
-        System.out.println(secret + " / " + proposition + " -> "
-                + r.getBienPlaces() + " BP / " + r.getMalPlaces() + " MP");
-    }
-
     public static void main(String[] args) {
 
-        // Test : un seul bleu disponible
-        System.out.println("--- Un seul bleu disponible ---");
-        tester("RBVJ", "BBOO");
-        tester("RBVJ", "OBOO");
+        // ===== Test 1 : protéger le compteur et le secret =====
+        System.out.println("--- Test 1 ---");
+        Partie p1 = new Partie(new Combinaison("RBRV"));
+        System.out.println("Secret public : " + p1.getSecretRevele());
+        System.out.println(p1.proposer("XYZ") + " / " + p1.getNombreEssais());
+        System.out.println(p1.proposer("b r r r") + " / " + p1.getNombreEssais());
+        Essai e = p1.getEssai(0);
+        System.out.println(e.getProposition().getCode() + " / "
+                + e.getResultat().getBienPlaces() + " / "
+                + e.getResultat().getMalPlaces());
 
-        // Test : tous présents, tous déplacés
-        System.out.println("--- Tous presents, tous deplaces ---");
-        tester("RBRV", "BRVR");
+        // ===== Test 2 : gagner au dixième essai =====
+        System.out.println("--- Test 2 ---");
+        Partie p2 = new Partie(new Combinaison("RBRV"));
+        for (int i = 0; i < 9; i++) {
+            p2.proposer("JJOO");
+        }
+        p2.proposer("RBRV");
+        System.out.println(p2.getEtat() + " / " + p2.getNombreEssais()
+                + " / " + p2.getSecretRevele());
+        System.out.println("Essai en plus : " + p2.proposer("JJOO")
+                + " / taille " + p2.getNombreEssais());
+        Essai derniere = p2.getEssai(9);
+        System.out.println("Derniere ligne : " + derniere.getResultat().getBienPlaces()
+                + " BP, " + derniere.getResultat().getMalPlaces() + " MP");
 
-        // Série de régression
-        System.out.println("--- Serie de regression ---");
-        tester("RBRV", "RBRV"); // 4 0
-        tester("RBRV", "JJOO"); // 0 0
-        tester("RBRV", "RRRR"); // 2 0
-        tester("RBRV", "BRRR"); // 1 2
-        tester("RBRV", "BRVR"); // 0 4
-        tester("RBVJ", "BBOO"); // 1 0
-        tester("RRBB", "BBRR"); // 0 4
-        tester("RRRR", "RBBB"); // 1 0
-        tester("RBVJ", "RBVM"); // 3 0
-
-        // Test : enchaîner les appels
-        System.out.println("--- Enchainer les appels ---");
-        tester("RBRV", "BRRR");
-        tester("RBRV", "JJOO");
-        tester("RBRV", "BRRR");
+        // ===== Test 3 : épuiser les essais =====
+        System.out.println("--- Test 3 ---");
+        Partie p3 = new Partie(new Combinaison("RBRV"));
+        for (int i = 0; i < 10; i++) {
+            p3.proposer("JJOO");
+        }
+        System.out.println(p3.getEtat() + " / " + p3.getNombreEssais()
+                + " / " + p3.getSecretRevele());
+        Essai premier = p3.getEssai(0);
+        Essai dixieme = p3.getEssai(9);
+        System.out.println(premier.getProposition().getCode() + " ("
+                + premier.getResultat().getBienPlaces() + ","
+                + premier.getResultat().getMalPlaces() + ")");
+        System.out.println(dixieme.getProposition().getCode() + " ("
+                + dixieme.getResultat().getBienPlaces() + ","
+                + dixieme.getResultat().getMalPlaces() + ")");
     }
 }
