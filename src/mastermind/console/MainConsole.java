@@ -4,10 +4,11 @@
  */
 package mastermind.console;
 
-import java.util.ArrayList;
+import java.util.Random;
+import java.util.Scanner;
 import mastermind.modele.Combinaison;
 import mastermind.modele.Essai;
-import mastermind.modele.Evaluateur;
+import mastermind.modele.Partie;
 import mastermind.modele.Resultat;
 
 public class MainConsole {
@@ -26,32 +27,64 @@ public class MainConsole {
         }
     }
 
-    public static void main(String[] args) {
-        // Liste de démonstration (au jalon 4, elle passera dans Partie)
-        Combinaison secret = new Combinaison("RBRV");
-        ArrayList<Essai> essais = new ArrayList<>();
-        String[] propositions = {"JJOO", "RRRR", "BRRR"};
-        for (String code : propositions) {
-            Combinaison proposition = new Combinaison(code);
-            Resultat resultat = Evaluateur.evaluer(secret, proposition);
-            essais.add(new Essai(proposition, resultat));
-        }
-
-        // Test : relire la deuxième ligne
-        Essai deuxieme = essais.get(1);
-        System.out.println("Deuxieme ligne : " + deuxieme.getProposition().getCode()
-                + " / " + deuxieme.getResultat().getBienPlaces()
-                + " / " + deuxieme.getResultat().getMalPlaces());
-        System.out.println();
-
-        // Afficher les 10 lignes du plateau
+    // Affiche les 10 lignes du plateau
+    public static void afficherPlateau(Partie partie) {
         System.out.println("Essai\tProposition\tBP\tMP");
-        for (int i = 0; i < 10; i++) {
-            if (i < essais.size()) {
-                afficherLigne(i + 1, essais.get(i));
+        for (int i = 0; i < Partie.MAX_ESSAIS; i++) {
+            if (i < partie.getNombreEssais()) {
+                afficherLigne(i + 1, partie.getEssai(i));
             } else {
                 afficherLigne(i + 1, null);
             }
         }
+    }
+
+    public static void main(String[] args) {
+        // Choix du secret : RBRV en mode démo, sinon tirage au hasard
+        Combinaison secret;
+        if (args.length > 0 && args[0].equals("-demo")) {
+            secret = new Combinaison("RBRV");
+        } else {
+            secret = Combinaison.tirer(new Random());
+        }
+
+        Partie partie = new Partie(secret);
+        Scanner clavier = new Scanner(System.in);
+
+        while (true) {
+            // 1. Afficher le plateau complet
+            System.out.println();
+            afficherPlateau(partie);
+            System.out.println("Essais utilises : " + partie.getNombreEssais()
+                    + " / " + Partie.MAX_ESSAIS);
+
+            // 2. Fin de partie ?
+            if (partie.estTerminee()) {
+                if (partie.getEtat().equals("gagnee")) {
+                    System.out.println("Bravo ! Vous avez gagné en "
+                            + partie.getNombreEssais() + " essais.");
+                } else {
+                    System.out.println("Perdu ! Vous avez utilisé vos 10 essais.");
+                }
+                System.out.println("Le secret était : " + partie.getSecretRevele());
+                break;
+            }
+
+            // 3. Demander une proposition
+            System.out.println("Couleurs : R, B, V, J, O, M");
+            System.out.print("Votre proposition (4 couleurs) : ");
+            if (!clavier.hasNextLine()) {
+                System.out.println("Fin de la saisie.");
+                break;
+            }
+            String saisie = clavier.nextLine();
+
+            // 4. Proposer à la partie
+            if (!partie.proposer(saisie)) {
+                System.out.println("Entrez quatre couleurs parmi R, B, V, J, O, M");
+            }
+        }
+
+        clavier.close();
     }
 }
