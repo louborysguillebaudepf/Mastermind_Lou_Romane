@@ -4,43 +4,42 @@
  */
 package mastermind.modele;
 
-import java.util.Random;
-
 public class Verification {
+
+    // Affiche le résultat de l'évaluation d'un secret et d'une proposition
+    public static void tester(String secret, String proposition) {
+        Resultat r = Evaluateur.evaluer(new Combinaison(secret), new Combinaison(proposition));
+        System.out.println(secret + " / " + proposition + " -> "
+                + r.getBienPlaces() + " BP / " + r.getMalPlaces() + " MP");
+    }
 
     public static void main(String[] args) {
 
-        // sert à repérer les couleurs autorisées
-        System.out.println("--- Test 1 : couleurs autorisees ---");
-        System.out.println(Combinaison.COULEURS.charAt(0));
-        System.out.println(Combinaison.COULEURS.charAt(5));
-        System.out.println(Combinaison.COULEURS.indexOf("B"));
-        System.out.println(Combinaison.COULEURS.indexOf("M"));
-        System.out.println(Combinaison.COULEURS.indexOf("X"));
+        // Test : un seul bleu disponible
+        System.out.println("--- Un seul bleu disponible ---");
+        tester("RBVJ", "BBOO");
+        tester("RBVJ", "OBOO");
 
-        // sert à accepter ou refuser
-        System.out.println("--- Test 2 : estValide ---");
-        System.out.println(Combinaison.estValide("r b r v"));
-        System.out.println(Combinaison.estValide("RRRR"));
-        System.out.println(Combinaison.estValide("RBR"));
-        System.out.println(Combinaison.estValide("RBRVX"));
-        System.out.println(Combinaison.estValide("R?RV"));
-        System.out.println(Combinaison.estValide(""));
+        // Test : tous présents, tous déplacés
+        System.out.println("--- Tous presents, tous deplaces ---");
+        tester("RBRV", "BRVR");
 
-        // permet de lire les positions
-        System.out.println("--- Test 3 : positions ---");
-        String code = Combinaison.normaliser("r b r v");
-        Combinaison c = new Combinaison(code);
-        System.out.println(c.couleurA(0) + " " + c.couleurA(1) + " "
-                + c.couleurA(2) + " " + c.couleurA(3));
+        // Série de régression
+        System.out.println("--- Serie de regression ---");
+        tester("RBRV", "RBRV"); // 4 0
+        tester("RBRV", "JJOO"); // 0 0
+        tester("RBRV", "RRRR"); // 2 0
+        tester("RBRV", "BRRR"); // 1 2
+        tester("RBRV", "BRVR"); // 0 4
+        tester("RBVJ", "BBOO"); // 1 0
+        tester("RRBB", "BBRR"); // 0 4
+        tester("RRRR", "RBBB"); // 1 0
+        tester("RBVJ", "RBVM"); // 3 0
 
-        // sert à reproduire un tirage
-        System.out.println("--- Test 4 : tirage reproductible ---");
-        Random hasard1 = new Random(12);
-        Random hasard2 = new Random(12);
-        Combinaison t1 = Combinaison.tirer(hasard1);
-        Combinaison t2 = Combinaison.tirer(hasard2);
-        System.out.println(t1.getCode().equals(t2.getCode()));
-        System.out.println(Combinaison.estValide(t1.getCode()));
+        // Test : enchaîner les appels
+        System.out.println("--- Enchainer les appels ---");
+        tester("RBRV", "BRRR");
+        tester("RBRV", "JJOO");
+        tester("RBRV", "BRRR");
     }
 }
